@@ -298,7 +298,7 @@ WorldManager/                          ← отдельный репозитор
 │   │   ├── CommandDispatcher.cs       ← читает commands/*.json, роутит
 │   │   ├── StatusWriter.cs            ← пишет status.json каждые 500ms
 │   │   ├── LoadWorldHandler.cs        ← reflection → MySessionLoader.LoadSessionByPath
-│   │   └── UnloadWorldHandler.cs      ← reflection → MySessionLoader.UnloadSession (?)
+│   │   └── UnloadWorldHandler.cs      ← MySession.SetAsNotReady() + Unload() + MySandboxGame.ExitToMainMenu()
 │   └── Domain/
 │       ├── PluginConsts.cs
 │       └── GameState.cs
@@ -312,8 +312,8 @@ WorldManager/                          ← отдельный репозитор
     │   ├── DeleteWorld()              ← файловая система
     │   ├── LoadWorld()                ← пишет command json → ждёт status InWorld
     │   ├── UnloadWorld()              ← пишет command json → ждёт status AtMainMenu
-    │   ├── WaitForMainMenu()          ← polling status.json
-    │   └── WaitForWorldLoaded()       ← polling status.json
+    │   ├── WaitForMainMenu()          ← FileSystemWatcher на status.json + fallback polling 2s
+    │   └── WaitForWorldLoaded()       ← FileSystemWatcher на status.json + fallback polling 2s
     ├── WorldManagerClientFactory.cs
     ├── WorldManagerConfig.cs
     └── GameState.cs                   ← shared enum (дублируется или через shared DLL)
@@ -332,14 +332,16 @@ WorldManager/                          ← отдельный репозитор
 
 ---
 
-## Открытые вопросы
+## Вопросы — закрыты ✅
 
-Полный список с деталями: [`openquestions.md`](../../openquestions.md)
+Подробности и ссылки на код: [`openquestions.md`](../../openquestions.md)
 
-| ID | Вопрос | Статус |
-|----|--------|--------|
-| WM-01 | Имя метода выхода в меню (`UnloadSession`?) | ❓ проверить ILSpy |
-| WM-02 | Сохраняет ли при выходе? | ⚠️ Автосохранение выключено в шаблонах, но ручное сохранение через меню возможно — нужно найти флаг `save: false` в reflection |
-| WM-03 | FileSystemWatcher внутри SE процесса | ❓ проверить |
-| WM-04 | `MySession.Static == null` = точно главное меню? | ❓ проверить промежуточные состояния |
-| GS-01 | Reflection targets для GridSpawner Plugin | ❓ проверить ILSpy |
+| ID | Вопрос | Ответ |
+|----|--------|-------|
+| WM-01 | Метод выхода в меню | **Без сохранения:** `MySession.SetAsNotReady()` → private `MySession.Unload()` → private `MySandboxGame.ExitToMainMenu()` |
+| WM-02 | Сохраняет ли `UnloadAndExitToMenu`? | **Да, всегда.** Для тестов использовать `SessionControl.ExitToMainMenu(saveWorld: false)` |
+| WM-03 | FileSystemWatcher внутри SE? | **Работает.** FSW события на ThreadPool → `ConcurrentQueue` → `Update()` на game thread |
+| WM-04 | `MySession.Static == null` = главное меню? | **Да.** `Static == null` → AtMainMenu; `!Ready` → LoadingWorld; `Ready` → InWorld |
+| GS-01 | Reflection targets GridSpawner | `MyEntities.GetEntityById` — public static; `DisplayName` — public setter; `ShowNotification` — public static |
+
+**Реализация:** [`WorldManagerHelpers.cs`](../../WorldManager/WorldManager.Plugin/Application/WorldManagerHelpers.cs) · [`GridSpawnerHelpers.cs`](../SEOC.Plugin/GridSpawnerHelpers.cs)
