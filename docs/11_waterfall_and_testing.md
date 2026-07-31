@@ -143,11 +143,11 @@ nats sub "se.logs.pb.*"       # Должно прийти: "v2 works!"
 
 ### ФАЗА 6 — IntegrationTestingSDK v2 + AutoWorldLoader v2 (День 18–24)
 
-- [ ] **6.1** `NatsTestHarness` (скелет и реализация — см. Часть 3)
-- [ ] **6.2** `NatsSpawnedGrid` + `NatsAssert` + `TimescaleAssert`
-- [ ] **6.3** Новый шаблон мира для v2 тестов в AutoWorldLoader
-- [ ] **6.4** Unit tests (T-U-01 … T-U-05)
-- [ ] **6.5** Component tests (T-C-01 … T-C-04)
+- [x] **6.1** `NatsTestHarness` (скелет и реализация — см. Часть 3)
+- [x] **6.2** `NatsSpawnedGrid` + `NatsAssert` + `TimescaleAssert`
+- [x] **6.3** Новый шаблон мира для v2 тестов в AutoWorldLoader
+- [x] **6.4** Unit tests (T-U-01 … T-U-05)
+- [x] **6.5** Component tests (T-C-01 … T-C-04)
 - [ ] **6.6** Integration tests (T-I-01 … T-I-12)
 
 ---
