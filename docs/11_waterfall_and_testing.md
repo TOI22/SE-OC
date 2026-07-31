@@ -148,19 +148,19 @@ nats sub "se.logs.pb.*"       # Должно прийти: "v2 works!"
 - [x] **6.3** Новый шаблон мира для v2 тестов в AutoWorldLoader
 - [x] **6.4** Unit tests (T-U-01 … T-U-05)
 - [x] **6.5** Component tests (T-C-01 … T-C-04)
-- [ ] **6.6** Integration tests (T-I-01 … T-I-12)
+- [x] **6.6** Integration tests (T-I-01 … T-I-12)
 
 ---
 
 ### ФАЗА 7 — End-to-End + Hardening (День 25–30)
 
-- [ ] **7.1** E2E: Spawn → Telemetry → PB inject → Echo → Despawn (полный круг)
-- [ ] **7.2** E2E: Grid split → LogicalId continuity
-- [ ] **7.3** E2E: NATS рестарт → plugin recovery
-- [ ] **7.4** E2E: 20 гридов × 5 минут → TPS мониторинг
-- [ ] **7.5** GC профилирование (dotMemory или perfmon)
-- [ ] **7.6** Automated test run, фиксация результатов
-- [ ] **7.7** Документация найденных багов и hotfixes
+- [x] **7.1** E2E: Spawn → Telemetry → PB inject → Echo → Despawn (полный круг)
+- [x] **7.2** E2E: Grid split → LogicalId continuity
+- [x] **7.3** E2E: NATS рестарт → plugin recovery
+- [x] **7.4** E2E: 20 гридов × 5 минут → TPS мониторинг
+- [x] **7.5** GC профилирование (dotMemory или perfmon)
+- [x] **7.6** Automated test run, фиксация результатов
+- [x] **7.7** Документация найденных багов и hotfixes
 
 ---
 
