@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<test-run id="0" runstate="Runnable" testcasecount="0" result="Failed" label="Invalid" total="0" passed="0" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.22.0.0" clr-version="8.0.29" start-time="2026-07-31 12:41:07Z" end-time="2026-07-31 12:41:07Z" duration="0.012087">
+  <command-line><![CDATA[C:\Users\yevhe\.dotnet\tools\.store\nunit.consolerunner.netcore\3.22.0\nunit.consolerunner.netcore\3.22.0\tools\net8.0\any\nunit3-console.dll Adapter 4.5.0.0: Test execution complete]]></command-line>
+  <test-suite type="Unknown" id="1-1" name="Adapter" fullname="D:\repos\SE.Plugins\TOI22\SE-OC\SEOC.Tests\Adapter" testcasecount="0" runstate="NotRunnable" result="Failed" label="Invalid">
+    <properties>
+      <property name="_SKIPREASON" value="File not found: D:\repos\SE.Plugins\TOI22\SE-OC\SEOC.Tests\Adapter" />
+    </properties>
+    <reason>
+      <message>File not found: D:\repos\SE.Plugins\TOI22\SE-OC\SEOC.Tests\Adapter</message>
+    </reason>
+  </test-suite>
+  <test-suite type="Unknown" id="2-1" name="4.5.0.0:" fullname="D:\repos\SE.Plugins\TOI22\SE-OC\SEOC.Tests\4.5.0.0:" testcasecount="0" runstate="NotRunnable" result="Failed" label="Invalid">
+    <properties>
+      <property name="_SKIPREASON" value="File not found: D:\repos\SE.Plugins\TOI22\SE-OC\SEOC.Tests\4.5.0.0:" />
+    </properties>
+    <reason>
+      <message>File not found: D:\repos\SE.Plugins\TOI22\SE-OC\SEOC.Tests\4.5.0.0:</message>
+    </reason>
+  </test-suite>
+  <test-suite type="Unknown" id="3-1" name="Test" fullname="D:\repos\SE.Plugins\TOI22\SE-OC\SEOC.Tests\Test" testcasecount="0" runstate="NotRunnable" result="Failed" label="Invalid">
+    <properties>
+      <property name="_SKIPREASON" value="File not found: D:\repos\SE.Plugins\TOI22\SE-OC\SEOC.Tests\Test" />
+    </properties>
+    <reason>
+      <message>File not found: D:\repos\SE.Plugins\TOI22\SE-OC\SEOC.Tests\Test</message>
+    </reason>
+  </test-suite>
+  <test-suite type="Unknown" id="4-1" name="execution" fullname="D:\repos\SE.Plugins\TOI22\SE-OC\SEOC.Tests\execution" testcasecount="0" runstate="NotRunnable" result="Failed" label="Invalid">
+    <properties>
+      <property name="_SKIPREASON" value="File not found: D:\repos\SE.Plugins\TOI22\SE-OC\SEOC.Tests\execution" />
+    </properties>
+    <reason>
+      <message>File not found: D:\repos\SE.Plugins\TOI22\SE-OC\SEOC.Tests\execution</message>
+    </reason>
+  </test-suite>
+  <test-suite type="Unknown" id="5-1" name="complete" fullname="D:\repos\SE.Plugins\TOI22\SE-OC\SEOC.Tests\complete" testcasecount="0" runstate="NotRunnable" result="Failed" label="Invalid">
+    <properties>
+      <property name="_SKIPREASON" value="File not found: D:\repos\SE.Plugins\TOI22\SE-OC\SEOC.Tests\complete" />
+    </properties>
+    <reason>
+      <message>File not found: D:\repos\SE.Plugins\TOI22\SE-OC\SEOC.Tests\complete</message>
+    </reason>
+  </test-suite>
+</test-run>
