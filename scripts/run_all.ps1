@@ -16,11 +16,11 @@ docker compose -f "$rootPath\docker\docker-compose.yml" up -d
 Write-Host "2. Building the solution to prevent build conflicts..." -ForegroundColor Cyan
 dotnet build "$rootPath\SE-OC.slnx" --configuration Debug
 
-Write-Host "3. Launching SEOC.Consumer in background..." -ForegroundColor Cyan
-$consumerProc = Start-Process dotnet -ArgumentList "run --project `"$rootPath\SEOC.Consumer\SEOC.Consumer.csproj`" --no-build" -PassThru -NoNewWindow
+Write-Host "3. Launching SEOC.Consumer in a new window..." -ForegroundColor Cyan
+$consumerProc = Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$rootPath'; dotnet run --project `"$rootPath\SEOC.Consumer\SEOC.Consumer.csproj`" --no-build" -PassThru
 
-Write-Host "4. Launching SEOC.Gateway in background..." -ForegroundColor Cyan
-$gatewayProc = Start-Process dotnet -ArgumentList "run --project `"$rootPath\SEOC.Gateway\SEOC.Gateway.csproj`" --launch-profile http --no-build" -PassThru -NoNewWindow
+Write-Host "4. Launching SEOC.Gateway in a new window..." -ForegroundColor Cyan
+$gatewayProc = Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$rootPath'; dotnet run --project `"$rootPath\SEOC.Gateway\SEOC.Gateway.csproj`" --launch-profile http --no-build" -PassThru
 
 # Save PIDs to file for stop_all.ps1
 $pids = @{
