@@ -134,10 +134,10 @@ nats sub "se.logs.pb.*"       # Должно прийти: "v2 works!"
 
 ### ФАЗА 5 — Observability (День 21–23)
 
-- [ ] **5.1** Grafana provisioning: TimescaleDB + Loki datasources
-- [ ] **5.2** Grafana: Fleet Overview + Grid Detail dashboards
-- [ ] **5.3** Loki + Log Forwarder (NATS `se.logs.pb.*` → Loki)
-- [ ] **5.4** Node-RED: NATS plugin + Spawn UI + PB Inject UI + Live Logs flow
+- [x] **5.1** Grafana provisioning: TimescaleDB + Loki datasources
+- [x] **5.2** Grafana: Fleet Overview + Grid Detail dashboards
+- [x] **5.3** Loki + Log Forwarder (NATS `se.logs.pb.*` → Loki)
+- [x] **5.4** Node-RED: NATS plugin + Spawn UI + PB Inject UI + Live Logs flow
 
 ---
 

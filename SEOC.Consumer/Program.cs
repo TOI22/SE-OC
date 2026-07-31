@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using System;
@@ -35,9 +35,14 @@ namespace SEOC.Consumer
                 .ConfigureServices((hostContext, services) =>
                 {
                     var config = hostContext.Configuration;
+                    services.AddHttpClient("Loki", client =>
+                    {
+                        client.BaseAddress = new Uri(config["LokiUrl"] ?? "http://localhost:3100/");
+                    });
                     services.AddSingleton<TimescaleWriter>();
                     services.AddSingleton<BatchBuffer>();
                     services.AddHostedService<TelemetryConsumerWorker>();
+                    services.AddHostedService<LokiLogForwarderWorker>();
                 });
     }
 }
