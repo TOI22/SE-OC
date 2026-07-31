@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Text.Json;
 using NATS.Client;
 using SEOC.Plugin.Commands;
-using SEOC.Shared.DTOs;
+using SEOC.Shared.Commands;
+using SEOC.Shared.Logs;
 
 namespace SEOC.Plugin.Commands.Handlers
 {
@@ -16,7 +17,7 @@ namespace SEOC.Plugin.Commands.Handlers
         public MainThreadCommand Deserialize(Msg natsMsg)
         {
             var json = System.Text.Encoding.UTF8.GetString(natsMsg.Data);
-            var logDto = JsonSerializer.Deserialize<PBLogCommandDto>(json);
+            var logDto = JsonSerializer.Deserialize<PBLogMsg>(json);
 
             return new PBLogMainThreadCommand(logDto);
         }
@@ -26,9 +27,9 @@ namespace SEOC.Plugin.Commands.Handlers
         /// </summary>
         private class PBLogMainThreadCommand : MainThreadCommand
         {
-            private readonly PBLogCommandDto _dto;
+            private readonly PBLogMsg _dto;
 
-            public PBLogMainThreadCommand(PBLogCommandDto dto)
+            public PBLogMainThreadCommand(PBLogMsg dto)
             {
                 _dto = dto;
             }

@@ -1,7 +1,7 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using NATS.Client;
 using SEOC.Plugin.Commands;
-using SEOC.Shared.DTOs;
+using SEOC.Shared.Commands;
 
 namespace SEOC.Plugin.Commands.Handlers
 {
