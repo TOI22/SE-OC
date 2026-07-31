@@ -1,0 +1,96 @@
+version: "3.8"
+
+services:
+  nats:
+    image: nats:2.10-alpine
+    container_name: nats-jetstream
+    command: ["-js", "-m", "8222", "-sd", "/data"]
+    ports:
+      - "4222:4222"   # client
+      - "8222:8222"   # monitoring & JetStream info
+    volumes:
+      - nats_data:/data
+    environment:
+      - NATS_DEBUG=true
+    healthcheck:
+      test: ["CMD", "nats-server", "-v"] # Just checking binary works as simple healthcheck
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    container_name: timescaledb
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: se
+      POSTGRES_DB: se_telemetry
+    ports:
+      - "5432:5432"
+    volumes:
+      - timescale_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U se -d se_telemetry"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  grafana:
+    image: grafana/grafana:10.4.0
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
+      - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-simple-json-datasource
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - timescaledb
+      - loki
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  loki:
+    image: grafana/loki:2.9.2
+    container_name: loki
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - loki_data:/loki
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--tries=1", "-O", "-", "http://localhost:3100/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  node-red:
+    image: nodered/node-red:3.1.11
+    container_name: node-red
+    ports:
+      - "1880:1880"
+    environment:
+      - TZ=UTC
+      - NODE_RED_ENABLE_SAFE_MODE=false
+    volumes:
+      - node_red_data:/data
+    depends_on:
+      - nats
+      - timescaledb
+    user: "1000:1000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:1880/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  nats_data:
+  timescale_data:
+  grafana_data:
+  loki_data:
+  node_red_data:
