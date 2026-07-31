@@ -1,4 +1,4 @@
-﻿namespace SEOC.Gateway.Middleware;
+namespace SEOC.Gateway.Middleware;
 
 public class ApiKeyMiddleware
 {
@@ -15,6 +15,14 @@ public class ApiKeyMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
+        // Bypass API Key verification for Swagger UI and resources
+        var path = context.Request.Path.Value ?? string.Empty;
+        if (path.StartsWith("/swagger", StringComparison.OrdinalIgnoreCase))
+        {
+            await _next(context);
+            return;
+        }
+
         if (!context.Request.Headers.TryGetValue("X-API-KEY", out var extractedApiKey))
         {
             context.Response.StatusCode = 401;
