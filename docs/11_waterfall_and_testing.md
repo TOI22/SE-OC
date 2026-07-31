@@ -57,11 +57,11 @@ psql -h localhost -U se -d se_telemetry -c "SELECT version();"
 
 **Цель:** `GridSpawner.Shared` собирается, Plugin загружается в SE, NATS-соединение устанавливается.
 
-- [ ] **1.1** `GridSpawner.Shared`: `GridTelemetryMsg` (MessagePack), `GridEventMsg`, `PBLogMsg`, все Command DTOs, `NatsSubjects`, `IdSanitizer`, `Vector3Dto`
-- [ ] **1.2** Plugin skeleton: `Plugin.cs`, `SessionComponent.cs`, `PluginLogger.cs` (MEL + Serilog → файл), `PluginConfig.cs`
-- [ ] **1.3** `NatsConnectionManager`: connect, автореконнект (`MaxReconnect = -1`), логирование событий
-- [ ] **1.4** `OutboundQueue` + `NatsBackgroundPublisher`: фоновый поток drain → publish, graceful shutdown
-- [ ] **1.5** `MainThreadQueue` + `TimeBudgetGuard`: порт из v1, ограничение 5ms/тик
+- [x] **1.1** `GridSpawner.Shared`: `GridTelemetryMsg` (MessagePack), `GridEventMsg`, `PBLogMsg`, все Command DTOs, `NatsSubjects`, `IdSanitizer`, `Vector3Dto`
+- [x] **1.2** Plugin skeleton: `Plugin.cs`, `SessionComponent.cs`, `PluginLogger.cs` (MEL + Serilog → файл), `PluginConfig.cs`
+- [x] **1.3** `NatsConnectionManager`: connect, автореконнект (`MaxReconnect = -1`), логирование событий
+- [x] **1.4** `OutboundQueue` + `NatsBackgroundPublisher`: фоновый поток drain → publish, graceful shutdown
+- [x] **1.5** `MainThreadQueue` + `TimeBudgetGuard`: порт из v1, ограничение 5ms/тик
 
 **Критерий готовности:**
 - Лог плагина: `NATS connected to nats://localhost:4222`
