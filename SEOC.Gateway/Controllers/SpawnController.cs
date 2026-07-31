@@ -38,7 +38,7 @@ public class SpawnController : ControllerBase
             
             _logger.LogInformation("Publishing spawn command {CommandId}", commandId);
             
-            await _nats.PublishAsync("se.commands.spawn", jsonMessage);
+            await _nats.PublishAsync("seoc.command.spawn", jsonMessage);
             
             // Wait for the spawned event (timeout 30 seconds)
             var response = await _correlator.WaitForCommandAsync(commandId, TimeSpan.FromSeconds(30));

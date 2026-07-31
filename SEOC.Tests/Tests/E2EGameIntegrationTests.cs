@@ -28,10 +28,21 @@ namespace SEOC.Tests.Tests
             // Initialize WorldManager configuration
             var config = new WorldManagerConfig
             {
-                GameExecutablePath = @"D:\SteamLibrary\steamapps\common\SpaceEngineers\Bin64\SpaceEngineers.exe"
+                GameExecutablePath = @"D:\SteamLibrary\steamapps\common\SpaceEngineers\Bin64\SpaceEngineersLauncher.exe",
+                LaunchArguments = @"-plugin ""d:\repos\SE.Plugins\TOI22\WorldManager\WorldManager.Plugin\bin\Debug\net48\WorldManager.Plugin.dll"" ""d:\repos\SE.Plugins\TOI22\SE-OC\SEOC.Plugin\bin\Debug\net48\SEOC.Plugin.dll"""
             };
 
             _worldManagerClient = WorldManagerClientFactory.Create(config);
+
+            // Clean up stale state from previous runs
+            var wmDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "SpaceEngineers", "WorldManager");
+            try { File.Delete(Path.Combine(wmDir, "status.json")); } catch { }
+            var cmdsDir = Path.Combine(wmDir, "commands");
+            if (Directory.Exists(cmdsDir))
+                foreach (var f in Directory.GetFiles(cmdsDir, "*.json"))
+                    try { File.Delete(f); } catch { }
 
             // Setup directories
             _savesDirectory = Path.Combine(
@@ -42,9 +53,9 @@ namespace SEOC.Tests.Tests
                 "SpaceEngineers", "Blueprints", "local");
 
             _sourceTemplatePath = Path.GetFullPath(
-                Path.Combine(AppContext.BaseDirectory, "../../../test_assets/Saves/EmptyWorldForTests_NoAutosave_WithPB_NoMods"));
+                Path.Combine(AppContext.BaseDirectory, "../../../../test_assets/Saves/EmptyWorldForTests_NoAutosave_WithPB_NoMods"));
             _sourceBlueprintsPath = Path.GetFullPath(
-                Path.Combine(AppContext.BaseDirectory, "../../../test_assets/Blueprints"));
+                Path.Combine(AppContext.BaseDirectory, "../../../../test_assets/Blueprints"));
 
             _destinationTemplatePath = Path.Combine(_savesDirectory, _testWorldName);
 
