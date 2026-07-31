@@ -1,0 +1,23 @@
+# Build outputs
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Config с секретами (пример остаётся)
+build-config.json
+**/build-config.json
+docker/.env
+
+# Logs
+*.log
+logs/
+
+# NuGet
+*.nupkg
+packages/
+
+# Rider / VS
+.idea/
+*.DotSettings.user
