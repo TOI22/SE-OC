@@ -37,7 +37,6 @@ Get-Process | Where-Object { $_.ProcessName -eq "dotnet" } | ForEach-Object {
 }
 
 Write-Host "2. Stopping Docker containers..." -ForegroundColor Cyan
-Set-Location "$rootPath\docker"
-docker compose down
+docker compose -f "$rootPath\docker\docker-compose.yml" down
 
 Write-Host "Environment stopped successfully!" -ForegroundColor Green

@@ -11,18 +11,16 @@ if (Test-Path $pidFile) {
 }
 
 Write-Host "1. Starting Docker environment (NATS, TimescaleDB, Grafana, Loki, Node-RED)..." -ForegroundColor Cyan
-Set-Location "$rootPath\docker"
-docker compose up -d
+docker compose -f "$rootPath\docker\docker-compose.yml" up -d
 
 Write-Host "2. Building the solution to prevent build conflicts..." -ForegroundColor Cyan
-Set-Location $rootPath
-dotnet build SE-OC.slnx --configuration Debug
+dotnet build "$rootPath\SE-OC.slnx" --configuration Debug
 
 Write-Host "3. Launching SEOC.Consumer in background..." -ForegroundColor Cyan
-$consumerProc = Start-Process dotnet -ArgumentList "run --project SEOC.Consumer/SEOC.Consumer.csproj --no-build" -PassThru -NoNewWindow
+$consumerProc = Start-Process dotnet -ArgumentList "run --project `"$rootPath\SEOC.Consumer\SEOC.Consumer.csproj`" --no-build" -PassThru -NoNewWindow
 
 Write-Host "4. Launching SEOC.Gateway in background..." -ForegroundColor Cyan
-$gatewayProc = Start-Process dotnet -ArgumentList "run --project SEOC.Gateway/SEOC.Gateway.csproj --launch-profile http --no-build" -PassThru -NoNewWindow
+$gatewayProc = Start-Process dotnet -ArgumentList "run --project `"$rootPath\SEOC.Gateway\SEOC.Gateway.csproj`" --launch-profile http --no-build" -PassThru -NoNewWindow
 
 # Save PIDs to file for stop_all.ps1
 $pids = @{
