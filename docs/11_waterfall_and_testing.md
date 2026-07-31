@@ -94,12 +94,12 @@ SELECT MAX(time), NOW() - MAX(time) AS lag FROM telemetry;
 
 **Цель:** Команды из NATS выполняются в SE.
 
-- [ ] **3.1** `NatsCommandSubscriber`: JetStream durable consumer, роутинг по subject
-- [ ] **3.2** `SpawnCommandHandler`: `BlueprintDeserializer` (порт из v1), `PostSpawnFixup` (порт из v1), публикация spawned event с `command_id`
-- [ ] **3.3** `DespawnCommandHandler`: `grid.Close()` на game thread, публикация despawned event
-- [ ] **3.4** `PBLogInterceptor`: `PropertiesChanged` hook, diff-based публикация в `se.logs.pb.*`
-- [ ] **3.5** `PBInjectCommandHandler`: `pb.ProgramData = code`, `Recompile()`, optional `auto_run`
-- [ ] **3.6** `PBRunCommandHandler`: `pb.Run(argument)` на game thread
+- [x] **3.1** `NatsCommandSubscriber`: JetStream durable consumer, роутинг по subject
+- [x] **3.2** `SpawnCommandHandler`: `BlueprintDeserializer` (порт из v1), `PostSpawnFixup` (порт из v1), публикация spawned event с `command_id`
+- [x] **3.3** `DespawnCommandHandler`: `grid.Close()` на game thread, публикация despawned event
+- [x] **3.4** `PBLogInterceptor`: `PropertiesChanged` hook, diff-based публикация в `se.logs.pb.*`
+- [x] **3.5** `PBInjectCommandHandler`: `pb.ProgramData = code`, `Recompile()`, optional `auto_run`
+- [x] **3.6** `PBRunCommandHandler`: `pb.Run(argument)` на game thread
 
 **Проверка:**
 ```powershell
