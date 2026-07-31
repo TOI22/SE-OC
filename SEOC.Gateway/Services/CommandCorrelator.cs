@@ -1,25 +1,25 @@
-using NATS.Client.Core;
-using NATS.Client.Core;
+using NATS.Client;
 using System.Collections.Concurrent;
-using System.Text.Json;
+using Newtonsoft.Json.Linq;
 
 namespace SEOC.Gateway.Services;
 
 public class CommandCorrelator : BackgroundService
 {
-    private readonly INatsConnection _nats;
+    private readonly IConnection _nats;
     private readonly ILogger<CommandCorrelator> _logger;
-    private readonly ConcurrentDictionary<string, TaskCompletionSource<JsonElement>> _pendingCommands = new();
+    private readonly ConcurrentDictionary<string, TaskCompletionSource<JObject>> _pendingCommands = new();
+    private IAsyncSubscription? _subscription;
 
-    public CommandCorrelator(INatsConnection nats, ILogger<CommandCorrelator> logger)
+    public CommandCorrelator(IConnection nats, ILogger<CommandCorrelator> logger)
     {
         _nats = nats;
         _logger = logger;
     }
 
-    public Task<JsonElement> WaitForCommandAsync(string commandId, TimeSpan timeout)
+    public Task<JObject> WaitForCommandAsync(string commandId, TimeSpan timeout)
     {
-        var tcs = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var tcs = new TaskCompletionSource<JObject>(TaskCreationOptions.RunContinuationsAsynchronously);
         if (_pendingCommands.TryAdd(commandId, tcs))
         {
             _ = tcs.Task.WaitAsync(timeout).ContinueWith(t =>
@@ -31,18 +31,22 @@ public class CommandCorrelator : BackgroundService
         throw new InvalidOperationException($"Command {commandId} already exists");
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _logger.LogInformation("CommandCorrelator started listening to se.events.grid.*");
-        
-        await foreach (var msg in _nats.SubscribeAsync<string>("se.events.grid.*", cancellationToken: stoppingToken))
+
+        _subscription = _nats.SubscribeAsync("se.events.grid.*");
+        _subscription.MessageHandler += (sender, args) =>
         {
+            if (stoppingToken.IsCancellationRequested) return;
+
             try
             {
-                var eventData = JsonDocument.Parse(msg.Data).RootElement;
-                if (eventData.TryGetProperty("command_id", out var cmdIdElement))
+                var json = System.Text.Encoding.UTF8.GetString(args.Message.Data);
+                var eventData = JObject.Parse(json);
+                if (eventData.TryGetValue("command_id", StringComparison.OrdinalIgnoreCase, out var cmdIdToken))
                 {
-                    var commandId = cmdIdElement.GetString();
+                    var commandId = cmdIdToken.ToString();
                     if (!string.IsNullOrEmpty(commandId) && _pendingCommands.TryRemove(commandId, out var tcs))
                     {
                         tcs.TrySetResult(eventData);
@@ -54,12 +58,17 @@ public class CommandCorrelator : BackgroundService
             {
                 _logger.LogError(ex, "Error processing NATS event");
             }
-        }
+        };
+        _subscription.Start();
+
+        return Task.CompletedTask;
     }
 
     public override void Dispose()
     {
-        _nats.DisposeAsync().AsTask().GetAwaiter().GetResult();
+        _subscription?.Unsubscribe();
+        _subscription?.Dispose();
+        _nats?.Dispose();
         base.Dispose();
     }
 }

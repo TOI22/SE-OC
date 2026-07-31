@@ -1,20 +1,20 @@
-﻿using System;
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
+using SEOC.Plugin.Commands;
 
 namespace SEOC.Plugin.Infrastructure
 {
     public class MainThreadQueue
     {
-        private readonly ConcurrentQueue<Action> _queue = new ConcurrentQueue<Action>();
+        private readonly ConcurrentQueue<MainThreadCommand> _queue = new ConcurrentQueue<MainThreadCommand>();
 
-        public void Enqueue(Action action)
+        public void Enqueue(MainThreadCommand command)
         {
-            _queue.Enqueue(action);
+            _queue.Enqueue(command);
         }
 
-        public bool TryDequeue(out Action action)
+        public bool TryDequeue(out MainThreadCommand command)
         {
-            return _queue.TryDequeue(out action);
+            return _queue.TryDequeue(out command);
         }
     }
 }

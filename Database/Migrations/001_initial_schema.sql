@@ -1,3 +1,5 @@
+CREATE EXTENSION IF NOT EXISTS timescaledb CASCADE;
+
 CREATE TABLE IF NOT EXISTS grids (
     logical_id      VARCHAR(64)     PRIMARY KEY,
     display_name    VARCHAR(256)    NOT NULL,

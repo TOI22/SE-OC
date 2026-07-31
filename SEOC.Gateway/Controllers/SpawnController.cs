@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using NATS.Client.Core;
+using NATS.Client;
 using SEOC.Gateway.Services;
-using System.Text.Json;
+using System.Text;
+using Newtonsoft.Json;
 using SEOC.Shared.Commands;
 
 namespace SEOC.Gateway.Controllers;
@@ -10,11 +11,11 @@ namespace SEOC.Gateway.Controllers;
 [Route("api/v2/spawn")]
 public class SpawnController : ControllerBase
 {
-    private readonly INatsConnection _nats;
+    private readonly IConnection _nats;
     private readonly CommandCorrelator _correlator;
     private readonly ILogger<SpawnController> _logger;
 
-    public SpawnController(INatsConnection nats, CommandCorrelator correlator, ILogger<SpawnController> logger)
+    public SpawnController(IConnection nats, CommandCorrelator correlator, ILogger<SpawnController> logger)
     {
         _nats = nats;
         _correlator = correlator;
@@ -34,11 +35,12 @@ public class SpawnController : ControllerBase
             var commandId = command.CommandId.ToString();
             var timestamp = DateTime.UtcNow;
             
-            var jsonMessage = JsonSerializer.Serialize(command);
+            var jsonMessage = JsonConvert.SerializeObject(command);
+            var payload = Encoding.UTF8.GetBytes(jsonMessage);
             
             _logger.LogInformation("Publishing spawn command {CommandId}", commandId);
             
-            await _nats.PublishAsync("seoc.command.spawn", jsonMessage);
+            _nats.Publish("seoc.command.spawn", payload);
             
             // Wait for the spawned event (timeout 30 seconds)
             var response = await _correlator.WaitForCommandAsync(commandId, TimeSpan.FromSeconds(30));

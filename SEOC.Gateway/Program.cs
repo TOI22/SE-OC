@@ -1,5 +1,4 @@
-using System.Text.Json;
-using NATS.Client.Core;
+using NATS.Client;
 using Serilog;
 using SEOC.Gateway.Middleware;
 using SEOC.Gateway.Services;
@@ -17,7 +16,7 @@ Log.Logger = new LoggerConfiguration()
 builder.Host.UseSerilog();
 
 // Add services
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddNewtonsoftJson();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -49,14 +48,14 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-// NATS connection
+// NATS connection (sync client, same as plugin uses)
 var natsUrl = builder.Configuration["NATS:Url"] ?? "nats://localhost:4222";
-builder.Services.AddSingleton<INatsConnection>(sp => 
-{
-    var nats = new NatsConnection(new NatsOpts { Url = natsUrl });
-    nats.ConnectAsync().GetAwaiter().GetResult();
-    return nats;
-});
+var natsOpts = ConnectionFactory.GetDefaultOptions();
+natsOpts.Url = natsUrl;
+natsOpts.MaxReconnect = -1;
+natsOpts.ReconnectWait = 2000;
+var natsConnection = new ConnectionFactory().CreateConnection(natsOpts);
+builder.Services.AddSingleton<IConnection>(natsConnection);
 
 // Command Correlator service
 builder.Services.AddSingleton<CommandCorrelator>();

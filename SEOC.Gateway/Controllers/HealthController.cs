@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using NATS.Client;
 
 namespace SEOC.Gateway.Controllers;
 
@@ -7,22 +8,40 @@ namespace SEOC.Gateway.Controllers;
 public class HealthController : ControllerBase
 {
     private readonly ILogger<HealthController> _logger;
+    private readonly IConnection _natsConnection;
 
-    public HealthController(ILogger<HealthController> logger)
+    public HealthController(ILogger<HealthController> logger, IConnection natsConnection)
     {
         _logger = logger;
+        _natsConnection = natsConnection;
     }
 
     [HttpGet]
     public IActionResult Get()
     {
-        _logger.LogInformation("Health check requested");
-        return Ok(new
+        bool isNatsConnected = _natsConnection.State == ConnState.CONNECTED;
+
+        if (isNatsConnected)
         {
-            status = "healthy",
-            timestamp = DateTime.UtcNow,
-            service = "SEOC.Gateway",
-            version = "2.0.0"
-        });
+            return Ok(new
+            {
+                status = "healthy",
+                nats = "connected",
+                timestamp = DateTime.UtcNow,
+                service = "SEOC.Gateway",
+                version = "2.0.0"
+            });
+        }
+        else
+        {
+            return StatusCode(503, new
+            {
+                status = "unhealthy",
+                nats = _natsConnection.State.ToString().ToLowerInvariant(),
+                timestamp = DateTime.UtcNow,
+                service = "SEOC.Gateway",
+                version = "2.0.0"
+            });
+        }
     }
 }

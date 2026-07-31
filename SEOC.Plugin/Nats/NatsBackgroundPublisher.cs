@@ -1,5 +1,6 @@
 ﻿using NATS.Client;
 using SEOC.Plugin.Infrastructure;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -27,7 +28,11 @@ namespace SEOC.Plugin.Nats
         public void Stop()
         {
             _cts?.Cancel();
-            _publishTask?.Wait(2000);
+            if (_publishTask != null)
+            {
+                try { _publishTask.Wait(2000); }
+                catch (AggregateException) { /* Expected on cancellation */ }
+            }
         }
 
         private async Task PublishLoop(CancellationToken ct)

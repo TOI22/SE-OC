@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using VRage.Plugins;
 
 namespace SEOC.Plugin
@@ -7,17 +8,16 @@ namespace SEOC.Plugin
     {
         public void Dispose()
         {
+            try { File.AppendAllText("C:\\Temp\\seoc_init.log", $"DISPOSE {DateTime.UtcNow:O}\n"); } catch { }
             Infrastructure.PluginLogger.Close();
         }
 
         public void Init(object gameInstance)
         {
+            try { File.WriteAllText("C:\\Temp\\seoc_init.log", $"INIT {DateTime.UtcNow:O}\n"); } catch { }
             Infrastructure.PluginLogger.Init();
-            Infrastructure.PluginLogger.Info("GridSpawnerV2 Plugin Init");
         }
 
-        public void Update()
-        {
-        }
+        public void Update() { }
     }
 }

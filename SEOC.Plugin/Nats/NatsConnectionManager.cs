@@ -19,41 +19,60 @@ namespace SEOC.Plugin.Nats
 
         public void Connect()
         {
-            var opts = ConnectionFactory.GetDefaultOptions();
-            opts.Url = _config.NatsUrl;
-            if (!string.IsNullOrEmpty(_config.NatsUser))
+            try
             {
-                opts.User = _config.NatsUser;
-                opts.Password = _config.NatsPassword;
-            }
-            opts.MaxReconnect = -1;
-            opts.ReconnectWait = 2000;
-            opts.DisconnectedEventHandler = OnDisconnected;
-            opts.ReconnectedEventHandler = OnReconnected;
-            opts.AsyncErrorEventHandler = OnError;
+                var opts = ConnectionFactory.GetDefaultOptions();
+                opts.Url = _config.NatsUrl;
+                opts.Timeout = 5000; // 5s connection timeout
+                if (!string.IsNullOrEmpty(_config.NatsUser))
+                {
+                    opts.User = _config.NatsUser;
+                    opts.Password = _config.NatsPassword;
+                }
+                opts.MaxReconnect = -1;
+                opts.ReconnectWait = 2000;
+                opts.DisconnectedEventHandler = OnDisconnected;
+                opts.ReconnectedEventHandler = OnReconnected;
+                opts.AsyncErrorEventHandler = OnError;
 
-            _connection = new ConnectionFactory().CreateConnection(opts);
-            PluginLogger.Info($"NATS connected to {opts.Url}");
+                PluginLogger.Info($"NATS connecting to {opts.Url}...");
+                _connection = new ConnectionFactory().CreateConnection(opts);
+                PluginLogger.Info($"NATS connected to {opts.Url}. State: {_connection.State}");
+            }
+            catch (Exception ex)
+            {
+                PluginLogger.Error($"NATS connection to {_config.NatsUrl} FAILED", ex);
+                throw;
+            }
         }
 
         private void OnDisconnected(object sender, ConnEventArgs args)
         {
-            PluginLogger.Warn("NATS disconnected. Outbound queue accumulating...");
+            PluginLogger.Warn($"NATS disconnected. State: {args.Conn?.State}");
         }
 
         private void OnReconnected(object sender, ConnEventArgs args)
         {
-            PluginLogger.Info("NATS reconnected.");
+            PluginLogger.Info($"NATS reconnected. State: {args.Conn?.State}");
         }
 
         private void OnError(object sender, ErrEventArgs args)
         {
-            PluginLogger.Error($"NATS error: {args.Error}");
+            PluginLogger.Error($"NATS async error: {args.Error}");
         }
 
         public void Dispose()
         {
-            _connection?.Dispose();
+            try
+            {
+                PluginLogger.Info("NATS disposing connection...");
+                _connection?.Dispose();
+                PluginLogger.Info("NATS connection disposed");
+            }
+            catch (Exception ex)
+            {
+                PluginLogger.Error("Error disposing NATS connection", ex);
+            }
         }
     }
 }

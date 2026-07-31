@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Text.Json;
+using Newtonsoft.Json;
 using NATS.Client;
 using SEOC.Plugin.Commands;
+using SEOC.Plugin.Infrastructure;
 using SEOC.Shared.Commands;
+using SEOC.Shared.Events;
 using Sandbox.ModAPI;
 using VRage.ModAPI;
 using VRage.Game.ModAPI;
@@ -16,14 +18,21 @@ namespace SEOC.Plugin.Commands.Handlers
     /// </summary>
     public class PBInjectCommandHandler : ICommandHandler
     {
+        private readonly OutboundQueue _outboundQueue;
+
+        public PBInjectCommandHandler(OutboundQueue outboundQueue)
+        {
+            _outboundQueue = outboundQueue ?? throw new ArgumentNullException(nameof(outboundQueue));
+        }
+
         public string SubjectPattern => "seoc.command.pb.inject";
 
         public MainThreadCommand Deserialize(Msg natsMsg)
         {
             var json = System.Text.Encoding.UTF8.GetString(natsMsg.Data);
-            var injectDto = JsonSerializer.Deserialize<PBInjectCommandDto>(json);
+            var injectDto = JsonConvert.DeserializeObject<PBInjectCommandDto>(json);
 
-            return new PBInjectMainThreadCommand(injectDto);
+            return new PBInjectMainThreadCommand(injectDto, _outboundQueue);
         }
 
         /// <summary>
@@ -32,10 +41,12 @@ namespace SEOC.Plugin.Commands.Handlers
         private class PBInjectMainThreadCommand : MainThreadCommand
         {
             private readonly PBInjectCommandDto _dto;
+            private readonly OutboundQueue _outboundQueue;
 
-            public PBInjectMainThreadCommand(PBInjectCommandDto dto)
+            public PBInjectMainThreadCommand(PBInjectCommandDto dto, OutboundQueue outboundQueue)
             {
                 _dto = dto;
+                _outboundQueue = outboundQueue;
             }
 
             public override void Execute()
@@ -104,6 +115,18 @@ namespace SEOC.Plugin.Commands.Handlers
                             ingamePb?.TryRun(_dto.RunArgument ?? "");
                         }
                     }
+
+                    // Publish inject completion event
+                    var eventMsg = new GridEventMsg
+                    {
+                        LogicalId = _dto.LogicalId ?? "",
+                        EventType = "pb_injected",
+                        Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+                        CommandId = _dto.CommandId
+                    };
+                    var eventJson = JsonConvert.SerializeObject(eventMsg);
+                    var eventPayload = System.Text.Encoding.UTF8.GetBytes(eventJson);
+                    _outboundQueue.Enqueue("se.events.grid.pb_injected", eventPayload);
                 }
                 catch
                 {

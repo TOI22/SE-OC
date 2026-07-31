@@ -1,10 +1,11 @@
-﻿using System;
-using System.Text.Json.Serialization;
+using System;
+using Newtonsoft.Json;
 namespace SEOC.Shared.Commands {
     public class PBRunCommandDto {
-        [JsonPropertyName("command_id")] public Guid CommandId { get; set; } = Guid.NewGuid();
-        [JsonPropertyName("logical_id")] public string LogicalId { get; set; }
-        [JsonPropertyName("pb_block_name")] public string PBBlockName { get; set; }
-        [JsonPropertyName("argument")] public string Argument { get; set; } = "";
+        [JsonProperty("command_id")] public Guid CommandId { get; set; } = Guid.NewGuid();
+        [JsonProperty("logical_id")] public string LogicalId { get; set; }
+        [JsonProperty("pb_block_name")] public string PBBlockName { get; set; }
+        [JsonProperty("argument")] public string Argument { get; set; } = "";
     }
 }
+

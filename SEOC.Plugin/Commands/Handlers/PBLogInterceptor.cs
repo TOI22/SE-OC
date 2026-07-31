@@ -1,5 +1,5 @@
 using System;
-using System.Text.Json;
+using Newtonsoft.Json;
 using NATS.Client;
 using SEOC.Plugin.Commands;
 using SEOC.Shared.Commands;
@@ -17,7 +17,7 @@ namespace SEOC.Plugin.Commands.Handlers
         public MainThreadCommand Deserialize(Msg natsMsg)
         {
             var json = System.Text.Encoding.UTF8.GetString(natsMsg.Data);
-            var logDto = JsonSerializer.Deserialize<PBLogMsg>(json);
+            var logDto = JsonConvert.DeserializeObject<PBLogMsg>(json);
 
             return new PBLogMainThreadCommand(logDto);
         }

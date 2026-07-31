@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Text.Json;
+using Newtonsoft.Json;
 using NATS.Client;
 using SEOC.Plugin.Commands;
+using SEOC.Plugin.Infrastructure;
 using SEOC.Shared.Commands;
+using SEOC.Shared.Events;
 using Sandbox.ModAPI;
 using VRage.ModAPI;
 using VRage.Game.ModAPI;
@@ -16,14 +18,21 @@ namespace SEOC.Plugin.Commands.Handlers
     /// </summary>
     public class PBRunCommandHandler : ICommandHandler
     {
+        private readonly OutboundQueue _outboundQueue;
+
+        public PBRunCommandHandler(OutboundQueue outboundQueue)
+        {
+            _outboundQueue = outboundQueue ?? throw new ArgumentNullException(nameof(outboundQueue));
+        }
+
         public string SubjectPattern => "seoc.command.pb.run";
 
         public MainThreadCommand Deserialize(Msg natsMsg)
         {
             var json = System.Text.Encoding.UTF8.GetString(natsMsg.Data);
-            var runDto = JsonSerializer.Deserialize<PBRunCommandDto>(json);
+            var runDto = JsonConvert.DeserializeObject<PBRunCommandDto>(json);
 
-            return new PBRunMainThreadCommand(runDto);
+            return new PBRunMainThreadCommand(runDto, _outboundQueue);
         }
 
         /// <summary>
@@ -32,10 +41,12 @@ namespace SEOC.Plugin.Commands.Handlers
         private class PBRunMainThreadCommand : MainThreadCommand
         {
             private readonly PBRunCommandDto _dto;
+            private readonly OutboundQueue _outboundQueue;
 
-            public PBRunMainThreadCommand(PBRunCommandDto dto)
+            public PBRunMainThreadCommand(PBRunCommandDto dto, OutboundQueue outboundQueue)
             {
                 _dto = dto;
+                _outboundQueue = outboundQueue;
             }
 
             public override void Execute()
@@ -99,6 +110,18 @@ namespace SEOC.Plugin.Commands.Handlers
                         var ingamePb = targetPb as Sandbox.ModAPI.Ingame.IMyProgrammableBlock;
                         ingamePb?.TryRun(_dto.Argument ?? "");
                     }
+
+                    // Publish run completion event
+                    var eventMsg = new GridEventMsg
+                    {
+                        LogicalId = _dto.LogicalId ?? "",
+                        EventType = "pb_run",
+                        Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+                        CommandId = _dto.CommandId
+                    };
+                    var eventJson = JsonConvert.SerializeObject(eventMsg);
+                    var eventPayload = System.Text.Encoding.UTF8.GetBytes(eventJson);
+                    _outboundQueue.Enqueue("se.events.grid.pb_run", eventPayload);
                 }
                 catch
                 {
