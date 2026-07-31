@@ -37,12 +37,12 @@
 
 **Цель:** Всё что нужно для разработки работает до написания первой строчки кода плагина.
 
-- [ ] **0.1** Поднять Docker Compose стек: NATS + TimescaleDB + Grafana + Loki + Node-RED
-- [ ] **0.2** Проверить NATS JetStream: создать Streams через NATS CLI (`nats stream add`)
-- [ ] **0.3** Проверить TimescaleDB: подключиться DBeaver, применить `001_initial_schema.sql`
-- [ ] **0.4** Создать `build-config.json` из example
-- [ ] **0.5** Создать `.env` из `.env.example` с реальными паролями
-- [ ] **0.6** Smoke test NATS: `nats pub test.hello "world"` — убедиться что доставляется
+- [x] **0.1** Поднять Docker Compose стек: NATS + TimescaleDB + Grafana + Loki + Node-RED
+- [x] **0.2** Проверить NATS JetStream: создать Streams через NATS CLI (`nats stream add`)
+- [x] **0.3** Проверить TimescaleDB: подключиться DBeaver, применить `001_initial_schema.sql`
+- [x] **0.4** Создать `build-config.json` из example
+- [x] **0.5** Создать `.env` из `.env.example` с реальными паролями
+- [x] **0.6** Smoke test NATS: `nats pub test.hello "world"` — убедиться что доставляется
 
 **Критерий готовности:**
 ```powershell
