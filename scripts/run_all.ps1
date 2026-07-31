@@ -17,10 +17,10 @@ Write-Host "2. Building the solution to prevent build conflicts..." -ForegroundC
 dotnet build "$rootPath\SE-OC.slnx" --configuration Debug
 
 Write-Host "3. Launching SEOC.Consumer in a new window..." -ForegroundColor Cyan
-$consumerProc = Start-Process dotnet -ArgumentList "run --project `"$rootPath\SEOC.Consumer\SEOC.Consumer.csproj`" --no-build" -WorkingDirectory $rootPath -PassThru
+$consumerProc = Start-Process dotnet -ArgumentList "run --project $rootPath\SEOC.Consumer\SEOC.Consumer.csproj --no-build" -WorkingDirectory $rootPath -PassThru
 
 Write-Host "4. Launching SEOC.Gateway in a new window..." -ForegroundColor Cyan
-$gatewayProc = Start-Process dotnet -ArgumentList "run --project `"$rootPath\SEOC.Gateway\SEOC.Gateway.csproj`" --launch-profile http --no-build" -WorkingDirectory $rootPath -PassThru
+$gatewayProc = Start-Process dotnet -ArgumentList "run --project $rootPath\SEOC.Gateway\SEOC.Gateway.csproj --launch-profile http --no-build" -WorkingDirectory $rootPath -PassThru
 
 # Save PIDs to file for stop_all.ps1
 $pids = @{
