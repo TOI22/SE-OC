@@ -24,12 +24,12 @@ namespace SEOC.Consumer
             ILogger<LokiLogForwarderWorker> logger,
             IHttpClientFactory httpClientFactory,
             NatsConnection natsConnection,
-            string lokiEndpoint = "http://loki:3100")
+            Microsoft.Extensions.Configuration.IConfiguration config)
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _httpClientFactory = httpClientFactory ?? throw new ArgumentNullException(nameof(httpClientFactory));
             _natsConnection = natsConnection ?? throw new ArgumentNullException(nameof(natsConnection));
-            _lokiEndpoint = lokiEndpoint;
+            _lokiEndpoint = config["LokiUrl"] ?? "http://localhost:3100";
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
