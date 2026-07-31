@@ -73,12 +73,12 @@ psql -h localhost -U se -d se_telemetry -c "SELECT version();"
 
 **Цель:** Данные гридов текут SE → NATS → TimescaleDB.
 
-- [ ] **2.1** `GridTracker`: `Track(grid)`, `CleanupDead()`, `ActiveGrids` snapshot
-- [ ] **2.2** `LogicalIdTracker`: resolving (CustomData → кокпит → DisplayName → fallback), `OnGridGroupCreated/Destroyed`
-- [ ] **2.3** `TelemetryHarvester`: сбор pos/vel/ang_vel/power/blocks, throttle каждые N тиков
-- [ ] **2.4** `TelemetrySerializer`: MessagePack, без heap-аллокаций на hot path
-- [ ] **2.5** `GridSpawner.Consumer`: JetStream push consumer, `BatchBuffer` (500 records / 2s), `TimescaleWriter` (binary COPY)
-- [ ] **2.6** `GridEventHarvester`: подписка на SE engine events, публикация `se.events.grid.*`
+- [x] **2.1** `GridTracker`: `Track(grid)`, `CleanupDead()`, `ActiveGrids` snapshot
+- [x] **2.2** `LogicalIdTracker`: resolving (CustomData → кокпит → DisplayName → fallback), `OnGridGroupCreated/Destroyed`
+- [x] **2.3** `TelemetryHarvester`: сбор pos/vel/ang_vel/power/blocks, throttle каждые N тиков
+- [x] **2.4** `TelemetrySerializer`: MessagePack, без heap-аллокаций на hot path
+- [x] **2.5** `GridSpawner.Consumer`: JetStream push consumer, `BatchBuffer` (500 records / 2s), `TimescaleWriter` (binary COPY)
+- [x] **2.6** `GridEventHarvester`: подписка на SE engine events, публикация `se.events.grid.*`
 
 **Критерий готовности:**
 ```sql
