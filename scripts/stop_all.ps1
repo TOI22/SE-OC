@@ -27,13 +27,17 @@ if (Test-Path $pidFile) {
     Write-Host "No active PID file found. Terminating any runaway dotnet processes..." -ForegroundColor Yellow
 }
 
-# Fallback: Kill any lingering dotnet processes running these specific assemblies
-Get-Process | Where-Object { $_.ProcessName -eq "dotnet" } | ForEach-Object {
-    $cmd = $_.CommandLine
-    if ($cmd -like "*SEOC.Consumer*" -or $cmd -like "*SEOC.Gateway*") {
-        Write-Host "Stopping runaway process: $($_.Id)" -ForegroundColor Yellow
-        Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
+# Fallback: Kill any lingering dotnet or compiled application processes
+Get-CimInstance Win32_Process -Filter "Name like 'dotnet%'" -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($_.CommandLine -like "*SEOC.Consumer*" -or $_.CommandLine -like "*SEOC.Gateway*") {
+        Write-Host "Stopping runaway process: $($_.ProcessId)" -ForegroundColor Yellow
+        Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
     }
+}
+
+Get-Process | Where-Object { $_.ProcessName -eq "SEOC.Gateway" -or $_.ProcessName -eq "SEOC.Consumer" } -ErrorAction SilentlyContinue | ForEach-Object {
+    Write-Host "Stopping compiled process: $($_.Id)" -ForegroundColor Yellow
+    Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
 }
 
 Write-Host "2. Stopping Docker containers..." -ForegroundColor Cyan
