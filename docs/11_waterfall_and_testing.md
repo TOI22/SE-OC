@@ -122,13 +122,13 @@ nats sub "se.logs.pb.*"       # Должно прийти: "v2 works!"
 
 ### ФАЗА 4 — Gateway REST (День 17–20)
 
-- [ ] **4.1** ASP.NET Core + Swashbuckle Swagger
-- [ ] **4.2** `ApiKeyMiddleware`
-- [ ] **4.3** `GET /api/v2/health`
-- [ ] **4.4** `POST /api/v2/spawn` + `CommandCorrelator` (ждёт spawned event до 30с)
-- [ ] **4.5** `DELETE /api/v2/grids/{logicalId}`
-- [ ] **4.6** `GET /api/v2/grids` (из TimescaleDB last snapshot)
-- [ ] **4.7** `GET /api/v2/blueprints`, `PUT /api/v2/grids/{id}/script`, `POST run`, `GET echo`
+- [x] **4.1** ASP.NET Core + Swashbuckle Swagger
+- [x] **4.2** `ApiKeyMiddleware`
+- [x] **4.3** `GET /api/v2/health`
+- [x] **4.4** `POST /api/v2/spawn` + `CommandCorrelator` (ждёт spawned event до 30с)
+- [x] **4.5** `DELETE /api/v2/grids/{logicalId}`
+- [x] **4.6** `GET /api/v2/grids` (из TimescaleDB last snapshot)
+- [x] **4.7** `GET /api/v2/blueprints`, `PUT /api/v2/grids/{id}/script`, `POST run`, `GET echo`
 
 ---
 

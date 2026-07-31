@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="SEOC.Consumer/SEOC.Consumer.csproj" />
+  <Project Path="SEOC.Gateway/SEOC.Gateway.csproj" />
 </Solution>
